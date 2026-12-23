@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DukaanPage — a ready website for your shop, in two minutes</title>
+<meta name="description" content="Type your shop name and a few details and get a clean one-page website with a WhatsApp order button. Free, no sign up." />
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#15202b; --muted:#5b6b7a;
+    --line:#e3e8ee; --field:#ffffff; --fieldline:#cdd6df;
+    --accent:#0f9d7a; --accent-dark:#0b7a5e; --accent-ink:#ffffff;
+    --shadow:0 10px 30px rgba(20,40,60,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1419; --panel:#161e26; --ink:#eef3f7; --muted:#9fb0bf;
+      --line:#26313c; --field:#101820; --fieldline:#33414e;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  [data-theme="light"]{
+    --bg:#f4f6f8; --panel:#fff; --ink:#15202b; --muted:#5b6b7a; --line:#e3e8ee; --field:#fff; --fieldline:#cdd6df; --shadow:0 10px 30px rgba(20,40,60,.10);
+  }
+  [data-theme="dark"]{
+    --bg:#0e1419; --panel:#161e26; --ink:#eef3f7; --muted:#9fb0bf; --line:#26313c; --field:#101820; --fieldline:#33414e; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  button{font-family:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:12px; justify-content:space-between;
+    padding:14px 20px; background:var(--panel); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.3px}
+  .brand .logo{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  }
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:0}
+  .topbar-actions{display:flex;gap:8px;align-items:center}
+  .ghost{
+    background:transparent;border:1px solid var(--fieldline);color:var(--ink);
+    padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;
+  }
+  .ghost:hover{border-color:var(--accent)}
+
+  /* ---------- layout ---------- */
+  .wrap{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:24px;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+  @media (max-width:960px){ .wrap{grid-template-columns:1fr} }
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .form{padding:22px}
+  .form h2{margin:0 0 2px;font-size:19px}
+  .form .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+  .field .hint{font-weight:500;color:var(--muted)}
+  .field input, .field textarea, .field select{
+    width:100%;padding:11px 12px;border:1px solid var(--fieldline);border-radius:10px;
+    background:var(--field);color:var(--ink);font-size:14px;outline:none;transition:border-color .15s;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+  .field textarea{resize:vertical;min-height:72px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:430px){ .row2{grid-template-columns:1fr} }
+
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;position:relative}
+  .swatch.active{border-color:var(--ink);outline:2px solid var(--panel)}
+
+  .section-title{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+
+  .product{border:1px dashed var(--fieldline);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--field)}
+  .product .prow{display:grid;grid-template-columns:1fr 110px;gap:8px}
+  .product input{margin-bottom:8px}
+  .product .del{background:transparent;border:none;color:#d1495b;font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0}
+  .addbtn{width:100%;background:transparent;border:1px dashed var(--accent);color:var(--accent);padding:10px;border-radius:10px;font-weight:700;cursor:pointer}
+
+  .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .btn{padding:12px 14px;border-radius:11px;border:none;cursor:pointer;font-weight:700;font-size:14px}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-soft{background:transparent;border:1px solid var(--fieldline);color:var(--ink)}
+  .btn-soft:hover{border-color:var(--accent)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* ---------- preview ---------- */
+  .preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .preview-head h3{margin:0;font-size:14px;color:var(--muted);font-weight:700}
+  .devicebtns{display:flex;gap:6px}
+  .devicebtns button{border:1px solid var(--fieldline);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .devicebtns button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .stage{display:grid;place-items:start center;padding:10px;background:
+      repeating-linear-gradient(45deg,transparent,transparent 11px,rgba(125,125,125,.05) 11px,rgba(125,125,125,.05) 12px);
+      border-radius:var(--radius)}
+  .frame{width:100%;max-width:1000px;transition:max-width .25s ease}
+  .frame.mobile{max-width:380px}
+  .frame iframe{width:100%;height:72vh;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+  .frame.mobile iframe{height:720px;border-radius:26px;border:8px solid #11161b}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#15202b;color:#fff;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .footer-note{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 30px}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo">D</span>
+      <span>DukaanPage
+        <small>A ready website for your shop, in two minutes</small>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost" id="loadExample">Load an example</button>
+      <button class="ghost" id="themeToggle" title="Switch light or dark">Theme</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- FORM -->
+    <div class="panel form">
+      <h2>Your shop details</h2>
+      <div class="sub">Fill what you can. The page on the right updates as you type.</div>
+
+      <div class="field">
+        <label>Shop name</label>
+        <input id="f-name" type="text" placeholder="e.g. Sai Tiffins" />
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Type of shop</label>
+          <select id="f-category">
+            <option value="Restaurant & Cafe">Restaurant & Cafe</option>
+            <option value="Tiffin & Home Food">Tiffin & Home Food</option>
+            <option value="Bakery & Sweets">Bakery & Sweets</option>
+            <option value="Clothing & Boutique">Clothing & Boutique</option>
+            <option value="Salon & Spa">Salon & Spa</option>
+            <option value="Kirana & Grocery">Kirana & Grocery</option>
+            <option value="Electronics & Repair">Electronics & Repair</option>
+            <option value="Home Services">Home Services</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Short tagline</label>
+          <input id="f-tagline" type="text" placeholder="e.g. Fresh home meals, daily" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>About your shop <span class="hint">(a line or two)</span></label>
+        <textarea id="f-about" placeholder="What you sell, what makes you good, since when you run it."></textarea>
+      </div>
+
+      <div class="section-title">How customers reach you</div>
+
+      <div class="row2">
+        <div class="field">
+          <label>WhatsApp number <span class="hint">(with code)</span></label>
+          <input id="f-wa" type="text" placeholder="+91 98765 43210" />
+        </div>
+        <div class="field">
+          <label>Call number <span class="hint">(optional)</span></label>
+          <input id="f-phone" type="text" placeholder="Same as WhatsApp if blank" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Area / address</label>
+          <input id="f-address" type="text" placeholder="e.g. Road No. 2, Banjara Hills" />
+        </div>
+        <div class="field">
+          <label>City</label>
+          <input id="f-city" type="text" placeholder="e.g. Hyderabad" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Opening hours</label>
+          <input id="f-hours" type="text" placeholder="e.g. Mon to Sat, 9am to 9pm" />
+        </div>
+        <div class="field">
+          <label>Instagram <span class="hint">(optional)</span></label>
+          <input id="f-insta" type="text" placeholder="@yourhandle" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Google Maps link <span class="hint">(optional)</span></label>
+        <input id="f-maps" type="text" placeholder="Paste your Google Maps link" />
+      </div>
+
+      <div class="field">
+        <label>Colour</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="section-title">What you sell</div>
+      <div id="products"></div>
+      <button class="addbtn" id="addProduct">+ Add an item</button>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" id="shareBtn">Copy shareable link</button>
+        <button class="btn btn-soft" id="downloadBtn">Download website</button>
+      </div>
+      <div class="note">The shareable link opens your finished page on any phone, no app needed. "Download website" saves a single file you can host anywhere.</div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div>
+      <div class="preview-head">
+        <h3>Live preview</h3>
+        <div class="devicebtns">
+          <button id="dev-mobile" class="active">Phone</button>
+          <button id="dev-desktop">Wide</button>
+        </div>
+      </div>
+      <div class="panel stage">
+        <div class="frame mobile" id="frame">
+          <iframe id="preview" title="Live preview"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">DukaanPage builds the page in your browser. Nothing is uploaded or stored on a server.</div>
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- default state ----------
+  var PALETTE = [
+    {name:"Green",  a:"#0f9d7a", d:"#0b7a5e"},
+    {name:"Saffron",a:"#e8821e", d:"#c56a10"},
+    {name:"Indigo", a:"#4f54d6", d:"#383dbf"},
+    {name:"Berry",  a:"#c2255c", d:"#9d1b49"},
+    {name:"Teal",   a:"#0d8fb0", d:"#0a7290"},
+    {name:"Slate",  a:"#3a4654", d:"#232c36"}
+  ];
+
+  var state = {
+    name:"", category:"Restaurant & Cafe", tagline:"", about:"",
+    wa:"", phone:"", address:"", city:"", hours:"", insta:"", maps:"",
+    color:0, products:[]
+  };
+
+  var EXAMPLE = {
+    name:"Sai Tiffins", category:"Tiffin & Home Food",
+    tagline:"Fresh home meals, delivered daily",
+    about:"A home kitchen run by the Veluri family since 2019. Simple, hot South Indian meals made fresh every morning. Monthly tiffin plans and single orders both welcome.",
+    wa:"+91 98765 43210", phone:"", address:"Road No. 2, Banjara Hills", city:"Hyderabad",
+    hours:"Mon to Sat, 7am to 9pm", insta:"@saitiffins", maps:"",
+    color:1,
+    products:[
+      {name:"Veg Meals (full)", price:"\u20b9120", desc:"Rice, 3 curries, dal, curd, pickle, sweet"},
+      {name:"Mini Tiffin", price:"\u20b960", desc:"Idli or dosa with chutney and sambar"},
+      {name:"Monthly Lunch Plan", price:"\u20b92499", desc:"26 lunches, delivered to your door"}
+    ]
+  };
+
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function digits(s){ return String(s||"").replace(/[^0-9]/g,""); }
+
+  function b64enc(obj){
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+      .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function b64dec(s){
+    s = s.replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length % 4) s += "=";
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+  }
+
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  // ---------- WhatsApp message ----------
+  function waLink(st, item){
+    var num = digits(st.wa);
+    if(!num) return "#";
+    var msg = item
+      ? "Hi " + (st.name||"") + ", I would like to order: " + item.name + (item.price? " (" + item.price + ")":"") + "."
+      : "Hi " + (st.name||"") + ", I saw your page and I would like to place an order.";
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  }
+
+  // ---------- site CSS (used in preview + export + shared view) ----------
+  var SITE_CSS = [
+    "*{box-sizing:border-box;margin:0;padding:0}",
+    "body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#1d2731;background:#fff;line-height:1.55}",
+    ".hero{padding:54px 22px 60px;color:#fff;background:linear-gradient(135deg,var(--a),var(--d));text-align:center;position:relative}",
+    ".badge{display:inline-block;background:rgba(255,255,255,.2);padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;margin-bottom:14px;backdrop-filter:blur(3px)}",
+    ".hero h1{font-size:34px;line-height:1.15;letter-spacing:-.5px;margin-bottom:10px}",
+    ".hero p{font-size:16px;opacity:.95;max-width:520px;margin:0 auto 22px}",
+    ".herobtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}",
+    ".b{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}",
+    ".b-wa{background:#fff;color:var(--d)}",
+    ".b-call{background:rgba(0,0,0,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}",
+    ".wrap{max-width:760px;margin:0 auto;padding:0 20px}",
+    "section{padding:40px 0}",
+    "h2{font-size:21px;margin-bottom:16px;letter-spacing:-.3px}",
+    ".about p{color:#43525f;font-size:15.5px}",
+    ".menu{display:grid;grid-template-columns:1fr 1fr;gap:14px}",
+    "@media(max-width:560px){.menu{grid-template-columns:1fr}.hero h1{font-size:28px}}",
+    ".card{border:1px solid #e7ecf1;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;background:#fff}",
+    ".card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}",
+    ".card .nm{font-weight:700;font-size:15.5px}",
+    ".card .pr{font-weight:800;color:var(--d);white-space:nowrap}",
+    ".card .ds{color:#5d6b78;font-size:13.5px;flex:1}",
+    ".card .order{margin-top:6px;text-align:center;background:var(--a);color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13.5px}",
+    ".contact{background:#f6f8fa;border-radius:16px;padding:22px}",
+    ".contact .line{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px;color:#36434f}",
+    ".contact .line b{color:#1d2731}",
+    ".contact a{color:var(--d);font-weight:600;text-decoration:none}",
+    ".foot{text-align:center;color:#8a97a3;font-size:12.5px;padding:26px 20px 90px}",
+    ".fab{position:fixed;right:18px;bottom:18px;background:#25d366;color:#fff;border-radius:999px;padding:14px 18px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25);display:inline-flex;gap:8px;align-items:center;font-size:14.5px}",
+    ".empty{color:#8a97a3;font-style:italic;font-size:14px}"
+  ].join("");
+
+  // ---------- render the published site body ----------
+  function siteBody(st){
+    var color = PALETTE[st.color||0];
+    var name = st.name || "Your shop name";
+    var hasWA = !!digits(st.wa);
+    var callNum = digits(st.phone) || digits(st.wa);
+
+    var h = "";
+    h += '<div class="hero">';
+    h += '<span class="badge">'+esc(st.category)+'</span>';
+    h += '<h1>'+esc(name)+'</h1>';
+    if(st.tagline) h += '<p>'+esc(st.tagline)+'</p>';
+    h += '<div class="herobtns">';
+    if(hasWA) h += '<a class="b b-wa" href="'+waLink(st)+'" target="_blank" rel="noopener">Order on WhatsApp</a>';
+    if(callNum) h += '<a class="b b-call" href="tel:'+esc(callNum)+'">Call us</a>';
+    h += '</div></div>';
+
+    h += '<div class="wrap">';
+
+    if(st.about){
+      h += '<section class="about"><h2>About us</h2><p>'+esc(st.about)+'</p></section>';
+    }
+
+    h += '<section><h2>What we offer</h2>';
+    if(st.products && st.products.length && st.products.some(function(p){return p.name;})){
+      h += '<div class="menu">';
+      st.products.forEach(function(p){
+        if(!p.name) return;
+        h += '<div class="card"><div class="top"><span class="nm">'+esc(p.name)+'</span>';
+        if(p.price) h += '<span class="pr">'+esc(p.price)+'</span>';
+        h += '</div>';
+        if(p.desc) h += '<div class="ds">'+esc(p.desc)+'</div>';
+        if(hasWA) h += '<a class="order" href="'+waLink(st,p)+'" target="_blank" rel="noopener">Order this</a>';
+        h += '</div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="empty">Add your items on the left and they will appear here.</p>';
+    }
+    h += '</section>';
+
+    h += '<section><h2>Visit or contact us</h2><div class="contact">';
+    if(st.address || st.city) h += '<div class="line"><span>\ud83d\udccd</span><span><b>Address</b><br>'+esc([st.address,st.city].filter(Boolean).join(", "))+(st.maps? ' &middot; <a href="'+esc(st.maps)+'" target="_blank" rel="noopener">Open in Maps</a>':'')+'</span></div>';
+    if(st.hours) h += '<div class="line"><span>\ud83d\udd52</span><span><b>Hours</b><br>'+esc(st.hours)+'</span></div>';
+    if(hasWA) h += '<div class="line"><span>\ud83d\udcac</span><span><b>WhatsApp</b><br><a href="'+waLink(st)+'" target="_blank" rel="noopener">Message us to order</a></span></div>';
+    if(callNum) h += '<div class="line"><span>\ud83d\udcde</span><span><b>Phone</b><br><a href="tel:'+esc(callNum)+'">'+esc(callNum)+'</a></span></div>';
+    if(st.insta){ var ig = st.insta.replace(/^@/,""); h += '<div class="line"><span>\ud83d\udcf7</span><span><b>Instagram</b><br><a href="https://instagram.com/'+esc(ig)+'" target="_blank" rel="noopener">@'+esc(ig)+'</a></span></div>'; }
+    h += '</div></section>';
+
+    h += '</div>';
+    h += '<div class="foot">'+esc(name)+' &middot; page made with DukaanPage</div>';
+    if(hasWA) h += '<a class="fab" href="'+waLink(st)+'" target="_blank" rel="noopener">\ud83d\udcac Order on WhatsApp</a>';
+    return h;
+  }
+
+  // ---------- full standalone document ----------
+  function fullDoc(st){
+    var color = PALETTE[st.color||0];
+    var title = (st.name || "My shop") + (st.city? " \u00b7 " + st.city : "");
+    return "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\">"+
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"+
+      "<title>"+esc(title)+"</title>"+
+      "<style>:root{--a:"+color.a+";--d:"+color.d+"}"+SITE_CSS+"</style></head><body>"+
+      siteBody(st)+"</body></html>";
+  }
+
+  // ---------- preview ----------
+  function render(){
+    var iframe = $("preview");
+    iframe.srcdoc = fullDoc(state);
+  }
+
+  // ---------- build form bindings ----------
+  function bind(id, key){
+    var el = $(id);
+    el.addEventListener("input", function(){ state[key] = el.value; render(); });
+  }
+  bind("f-name","name"); bind("f-tagline","tagline"); bind("f-about","about");
+  bind("f-wa","wa"); bind("f-phone","phone"); bind("f-address","address");
+  bind("f-city","city"); bind("f-hours","hours"); bind("f-insta","insta"); bind("f-maps","maps");
+  $("f-category").addEventListener("change", function(){ state.category = this.value; render(); });
+
+  // colour swatches
+  (function(){
+    var box = $("swatches");
+    PALETTE.forEach(function(c, i){
+      var s = document.createElement("div");
+      s.className = "swatch" + (i===state.color?" active":"");
+      s.style.background = "linear-gradient(135deg,"+c.a+","+c.d+")";
+      s.title = c.name;
+      s.addEventListener("click", function(){
+        state.color = i;
+        [].forEach.call(box.children, function(ch){ ch.classList.remove("active"); });
+        s.classList.add("active"); render();
+      });
+      box.appendChild(s);
+    });
+  })();
+
+  // products
+  function renderProducts(){
+    var box = $("products"); box.innerHTML = "";
+    state.products.forEach(function(p, idx){
+      var d = document.createElement("div"); d.className = "product";
+      d.innerHTML =
+        '<div class="prow"><input placeholder="Item name" value="'+esc(p.name)+'" data-k="name"><input placeholder="Price" value="'+esc(p.price)+'" data-k="price"></div>'+
+        '<input placeholder="Short description (optional)" value="'+esc(p.desc)+'" data-k="desc">'+
+        '<button class="del">Remove</button>';
+      d.querySelectorAll("input").forEach(function(inp){
+        inp.addEventListener("input", function(){ state.products[idx][inp.getAttribute("data-k")] = inp.value; render(); });
+      });
+      d.querySelector(".del").addEventListener("click", function(){
+        state.products.splice(idx,1); renderProducts(); render();
+      });
+      box.appendChild(d);
+    });
+  }
+  $("addProduct").addEventListener("click", function(){
+    state.products.push({name:"",price:"",desc:""}); renderProducts(); render();
+  });
+
+  // ---------- share + download ----------
+  $("shareBtn").addEventListener("click", function(){
+    if(!state.name){ toast("Add your shop name first"); return; }
+    var url = location.origin + location.pathname + "#s=" + b64enc(state);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ toast("Link copied. Paste it anywhere to share."); },
+        function(){ prompt("Copy your link:", url); });
+    } else { prompt("Copy your link:", url); }
+  });
+
+  $("downloadBtn").addEventListener("click", function(){
+    if(!state.name){ toast("Add your shop name first"); return; }
+    var blob = new Blob([fullDoc(state)], {type:"text/html"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (digits(state.name) || state.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase() || "my-shop") + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Website downloaded as a single file.");
+  });
+
+  // ---------- example + theme ----------
+  function fillForm(){
+    $("f-name").value = state.name; $("f-tagline").value = state.tagline; $("f-about").value = state.about;
+    $("f-wa").value = state.wa; $("f-phone").value = state.phone; $("f-address").value = state.address;
+    $("f-city").value = state.city; $("f-hours").value = state.hours; $("f-insta").value = state.insta;
+    $("f-maps").value = state.maps; $("f-category").value = state.category;
+    [].forEach.call($("swatches").children, function(ch,i){ ch.classList.toggle("active", i===state.color); });
+    renderProducts();
+  }
+  $("loadExample").addEventListener("click", function(){
+    state = JSON.parse(JSON.stringify(EXAMPLE)); fillForm(); render();
+    toast("Example loaded. Edit any field to make it yours.");
+  });
+
+  $("themeToggle").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "dark" ? "light" : (cur === "light" ? "dark" : "dark");
+    document.documentElement.setAttribute("data-theme", next);
+  });
+
+  // device toggle
+  $("dev-mobile").addEventListener("click", function(){
+    $("frame").classList.add("mobile"); this.classList.add("active"); $("dev-desktop").classList.remove("active");
+  });
+  $("dev-desktop").addEventListener("click", function(){
+    $("frame").classList.remove("mobile"); this.classList.add("active"); $("dev-mobile").classList.remove("active");
+  });
+
+  // ---------- shared VIEW mode ----------
+  function tryViewMode(){
+    var m = location.hash.match(/#s=(.+)$/);
+    if(!m) return false;
+    try{
+      var st = b64dec(m[1]);
+      var color = PALETTE[st.color||0];
+      document.documentElement.innerHTML =
+        "<head><meta charset=\"UTF-8\">"+
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"+
+        "<title>"+esc(st.name||"My shop")+"</title>"+
+        "<style>:root{--a:"+color.a+";--d:"+color.d+"}"+SITE_CSS+"</style></head>"+
+        "<body>"+siteBody(st)+"</body>";
+      return true;
+    }catch(e){ return false; }
+  }
+
+  // ---------- init ----------
+  if(!tryViewMode()){
+    renderProducts();
+    render();
+  }
+})();
+</script>
+</body>
+</html>
